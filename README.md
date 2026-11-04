@@ -1,297 +1,185 @@
 # STM32 NUCLEO-F446RE LED Voltage Monitoring System
 
+![Board](https://img.shields.io/badge/Board-STM32F446RE%20Nucleo-blue)
+![IDE](https://img.shields.io/badge/IDE-STM32CubeIDE-darkblue)
+![Programming](https://img.shields.io/badge/Programming-Register%20Level-green)
+![Language](https://img.shields.io/badge/Language-C-orange)
+
 ## Project Overview
 
-This project demonstrates voltage monitoring and LED control using the **STM32 NUCLEO-F446RE development board** and a voltage sensor.
+This project measures the voltage of an LED using the on-chip 12-bit ADC of an STM32F446RE Nucleo board. The LED is switched ON and OFF automatically, and the ADC value with the calculated LED voltage is sent to the PC over UART.
 
-STM32CubeIDE is used for project development, configuration, and firmware programming. Embedded C is used to interface the voltage sensor with the STM32 microcontroller through its ADC peripheral.
+The project is written entirely at register level in **STM32CubeIDE**, without STM32CubeMX and without HAL or LL libraries. GPIO, ADC1, USART2 and SysTick are configured by writing directly to their registers.
 
-The voltage sensor provides an analog voltage signal to the STM32 ADC input (PA0). The microcontroller reads the analog signal, converts the ADC value into voltage, and calculates the corresponding monitored voltage using the configured scaling factor.
-
-Based on the monitoring operation, an LED connected to PA8 is controlled through a GPIO output. The voltage readings, ADC values, and LED status are transmitted through USART2 and displayed in the serial terminal using Windows PowerShell.
-
-This project provides practical experience in ADC-based voltage measurement, GPIO control, UART communication, and STM32 embedded firmware development.
-
-## Hardware and Software Requirements
-
-### Hardware Requirements
-
-- **Development Board:** STM32 NUCLEO-F446RE
-- **Microcontroller:** STM32F446RE
-- **Sensor:** Analog Voltage Sensor
-- **Output Indicator:** LED
-- **Breadboard**
-- **Jumper Wires**
-- **USB Cable**
-
-### Software Requirements
-
-- **IDE:** STM32CubeIDE
-- **Programming Language:** Embedded C
-- **Communication Protocol:** UART (USART2)
-- **Serial Output:** Windows PowerShell
-
-## Pin Configuration
-
-### Voltage Sensor and LED Connections
-
-| Component | STM32 NUCLEO-F446RE |
-|---|---|
-| Voltage Sensor Analog Output | PA0 (ADC1_IN0) |
-| Voltage Sensor GND | GND |
-| Voltage Sensor VCC | According to sensor module requirements |
-| LED Positive Connection | PA8 |
-| LED GND Connection | GND |
-
-### ADC Configuration
-
-| Parameter | Configuration |
-|---|---|
-| ADC Peripheral | ADC1 |
-| ADC Channel | Channel 0 |
-| Analog Input Pin | PA0 |
-| ADC Resolution | 12-bit |
-| ADC Maximum Value | 4095 |
-| Reference Voltage | 3.3V |
-| ADC Sampling | 64 samples averaging |
-
-### GPIO Configuration
-
-| Parameter | Configuration |
-|---|---|
-| LED Pin | PA8 |
-| GPIO Mode | Output |
-| Output Type | Push-Pull |
-| LED Control | ON / OFF |
-
-### UART Configuration
-
-| Parameter | Configuration |
-|---|---|
-| Peripheral | USART2 |
-| TX Pin | PA2 |
-| Baud Rate | 115200 |
-| Word Length | 8 Bits |
-| Stop Bits | 1 |
-| Parity | None |
-
-## Project Setup and Implementation
-
-### 1. STM32CubeIDE Project Configuration
-
-The STM32 project is developed using STM32CubeIDE for the STM32F446RE microcontroller.
-
-The required ADC, GPIO, and UART configurations are implemented to support voltage measurement, LED control, and serial data transmission.
-
-### 2. STM32CubeIDE Project Window
-
-The main application program is implemented in the Embedded C source file.
-
-The firmware performs the following operations:
-
-- Initializes the ADC peripheral for analog voltage measurement.
-- Reads analog input values from PA0.
-- Averages 64 ADC samples to obtain a stable reading.
-- Converts the ADC readings into millivolts.
-- Calculates the scaled voltage value.
-- Controls the LED through GPIO PA8.
-- Transmits ADC values, voltage readings, and LED status through USART2.
-
-![STM32CubeIDE Project Window and Output Terminal](stm32cubeide_projectwindow_output_terminal.jpeg)
-
-### 3. Voltage Measurement Using ADC
-
-The analog output of the voltage sensor is connected to PA0, which is configured as ADC1 Channel 0.
-
-The STM32 ADC converts the incoming analog voltage into a 12-bit digital value ranging from 0 to 4095.
-
-To improve reading stability, the program takes 64 ADC samples and calculates their average.
-
-**ADC Voltage Calculation:**
-
-ADC Voltage (mV) = (ADC Value × 3300) / 4095
-
-The measured ADC voltage is then multiplied by the configured sensor scaling factor to calculate the corresponding input voltage.
-
-**Input Voltage Calculation:**
-
-Input Voltage = ADC Voltage × Scaling Factor
-
-The scaling factor used in the program is 5.
-
-### 4. LED Control Operation
-
-An LED is connected to GPIO PA8 of the STM32 NUCLEO-F446RE board.
-
-The firmware controls the LED during the voltage monitoring operation and reports its ON/OFF status through UART communication.
-
-The LED status is displayed in the serial terminal along with the ADC readings and calculated voltage values.
-
-![LED ON Voltage Monitoring](led_on_voltagesensor_stm32.jpeg)
-
-**LED ON Condition:** The LED is activated during the ON monitoring state.
-
-![LED OFF Voltage Monitoring](led_off_voltagesensor_stm32.jpeg)
-
-**LED OFF Condition:** The LED is deactivated during the OFF monitoring state.
-
-The firmware maintains the ON/OFF states for approximately 4 seconds and updates the measurement readings every 500 milliseconds.
-
-### 5. Hardware Setup
-
-The voltage sensor and LED are interfaced with the STM32 NUCLEO-F446RE development board using a breadboard and jumper wires.
-
-The analog voltage signal is supplied to the PA0 ADC input, while PA8 is used to control the LED.
-
-The STM32 board communicates with the computer through USB for programming and serial monitoring.
-
-![Hardware Setup](hardware_setup_image.jpeg)
-
-### 6. PowerShell Serial Communication
-
-Windows PowerShell is used to receive and display the voltage monitoring information transmitted by the STM32 board through its USART2 virtual COM port.
-
-The following command opens the serial communication port and continuously reads the incoming serial data.
-
-**PowerShell Command:**
-
-```powershell
-$p = New-Object System.IO.Ports.SerialPort COM26,115200,None,8,one; $p.Open(); while($true){$p.ReadLine()}
-```
-
-**Command Explanation:**
-
-| Parameter | Description |
-|---|---|
-| COM26 | Serial port assigned to the STM32 board |
-| 115200 | UART communication baud rate |
-| None | No parity |
-| 8 | Eight data bits |
-| one | One stop bit |
-| `$p.Open()` | Opens the serial communication port |
-| `$p.ReadLine()` | Reads incoming serial data line by line |
-| `while($true)` | Continuously receives serial data |
-
-**Execution Procedure:**
-
-1. Connect the STM32 NUCLEO-F446RE board to the computer through USB.
-2. Identify the COM port assigned to the board.
-3. Open Windows PowerShell.
-4. Enter the PowerShell command.
-5. Press Enter to establish serial communication.
-6. Observe the ADC readings, calculated voltage values, and LED status in the terminal.
-
-**Note:** Replace COM26 with the actual COM port assigned to your STM32 board. The PowerShell baud rate must match the USART2 firmware configuration.
-
-## Example Serial Monitor Output
-
-The following is an illustrative example of the information transmitted by the STM32 firmware.
-
-```text
-STM32 NUCLEO-F446RE
-LED Voltage Monitoring Started
-
-LED Status: ON
-ADC Value: 2048
-PA0 Voltage: 1650 mV
-Monitored Voltage: 8.25 V
-
-LED Status: OFF
-ADC Value: 1024
-PA0 Voltage: 825 mV
-Monitored Voltage: 4.12 V
-```
-
-The output contains:
-
-- **LED Status:** Indicates whether the LED is ON or OFF.
-- **ADC Value:** Digital value obtained from the ADC conversion.
-- **PA0 Voltage:** Voltage measured at the ADC input in millivolts.
-- **Monitored Voltage:** Calculated input voltage using the configured scaling factor.
-
-*Note: These are illustrative values explaining the output format, not verified experimental readings.*
-
-## Working Principle
-
-1. The voltage sensor provides an analog voltage signal corresponding to the voltage being monitored.
-2. The analog signal is supplied to PA0 of the STM32 microcontroller.
-3. ADC1 Channel 0 converts the analog signal into a 12-bit digital value.
-4. The firmware collects 64 ADC samples and calculates their average.
-5. The ADC value is converted into millivolts using the 3.3V reference voltage.
-6. The voltage is scaled using the configured multiplication factor of 5.
-7. The LED connected to PA8 is controlled by the firmware.
-8. The ADC value, measured voltage, and LED status are transmitted through USART2.
-9. Windows PowerShell receives and displays the monitoring information.
+The serial output is viewed in the **PowerShell terminal inside STM32CubeIDE**, so no separate serial monitor software is needed.
 
 ## Key Features
 
-- Analog voltage measurement using STM32 ADC.
-- 12-bit ADC conversion.
-- ADC sampling with 64-sample averaging.
-- Voltage conversion into millivolts.
-- Input voltage calculation using a scaling factor.
-- LED ON/OFF control through GPIO PA8.
-- UART-based serial data transmission.
-- Real-time monitoring through Windows PowerShell.
-- Continuous voltage reading and status reporting.
+- Register-level programming without CubeMX or HAL
+- 12-bit ADC measurement of the LED voltage on PA0
+- LED switches ON and OFF automatically
+- Raw ADC value and LED voltage printed over UART at 115200 baud
+- Serial output viewed directly inside STM32CubeIDE
 
-## Applications
+## Hardware Required
 
-- Embedded voltage monitoring systems.
-- Power supply monitoring.
-- Battery voltage monitoring.
-- Electrical equipment monitoring.
-- LED-based status indication.
-- Basic automation systems.
-- Analog sensor interfacing applications.
+| Component | Quantity |
+|-----------|----------|
+| STM32F446RE Nucleo board | 1 |
+| LED | 1 |
+| Jumper wires | As needed |
+| USB cable (data cable) | 1 |
 
-## Key Concepts Learned
+## System Architecture
 
-- STM32 NUCLEO-F446RE development.
-- STM32CubeIDE project development.
-- Embedded C programming.
-- Analog-to-Digital Conversion (ADC).
-- ADC resolution and reference voltage.
-- ADC sample averaging.
-- Analog voltage measurement.
-- Voltage conversion and scaling.
-- GPIO configuration and LED control.
-- USART2 UART serial communication.
-- PowerShell-based serial monitoring.
-- Hardware and firmware integration.
-- Real-time embedded monitoring.
+```
+   PA8 (D7) ──► LED ON / OFF
+                   │
+                   ▼
+          PA0 (A0) ADC1 Channel 0
+                   │
+                   ▼
+       ADC value → LED voltage
+                   │
+                   ▼
+     USART2 TX (PA2) → ST-LINK Virtual COM Port
+                   │
+                   ▼
+    PowerShell terminal in STM32CubeIDE
+```
 
-## Future Enhancements
+## Pin Configuration
 
-The following improvements can be implemented to extend the functionality of this project:
+| Function | STM32 Pin | Nucleo Label | Mode |
+|----------|-----------|--------------|------|
+| LED control | PA8 | D7 | GPIO output |
+| Voltage sense | PA0 | A0 | Analog input (ADC1, channel 0) |
+| UART TX | PA2 | - | Alternate function AF7 (USART2_TX) |
 
-- **LCD Display Integration:** Add a 16x2 LCD or OLED display to show voltage readings without requiring a computer.
-- **Buzzer Alert System:** Generate an audible alert when the monitored voltage crosses predefined limits.
-- **Multiple LED Indication:** Use different LEDs to indicate low, normal, and high voltage conditions.
-- **Threshold-Based Monitoring:** Implement configurable voltage thresholds for identifying abnormal voltage conditions.
-- **Wireless Monitoring:** Integrate Bluetooth or Wi-Fi to transmit voltage readings to a mobile application.
-- **Data Logging:** Store voltage measurements with timestamps for monitoring and analysis.
-- **Graphical Monitoring:** Develop a PC-based dashboard to display voltage variations in real time.
-- **Battery Monitoring:** Extend the system to monitor rechargeable battery voltage levels.
+## Code
 
-## Conclusion
+The project has a single source file:
 
-This project provides practical experience in developing an STM32-based voltage monitoring system using Embedded C.
+```
+LED_Voltage_Sensor/
+├── Src/
+│   └── main.c
+├── LED_ON.jpeg
+├── LED_OFF.jpeg
+├── Terminal_Output.jpeg
+└── README.md
+```
 
-By interfacing an analog voltage sensor with the STM32 NUCLEO-F446RE board, the system reads analog voltage values through ADC1, converts them into digital measurements, and controls an LED through GPIO.
+### Peripherals Used
 
-The measured ADC values, calculated voltage readings, and LED status are transmitted through USART2 and displayed using Windows PowerShell.
+| Peripheral | Purpose |
+|------------|---------|
+| GPIOA | LED control (PA8), analog input (PA0), UART pin (PA2) |
+| ADC1 | Reads the LED voltage on channel 0 |
+| USART2 | Sends the readings to the PC at 115200 baud |
+| SysTick | Provides 1 ms delays from the 16 MHz HSI clock |
 
-Through this implementation, practical knowledge is gained in ADC configuration, analog voltage measurement, GPIO control, UART communication, and embedded firmware development.
+## Working
 
-This project serves as a foundation for developing advanced embedded monitoring and power management applications.
+### LED ON
 
-## Author
+PA8 (D7) is driven HIGH and the LED turns ON. The ADC reads the LED voltage and the value is printed on the terminal.
 
-**Project:** STM32 LED Voltage Monitoring System  
-**Development Board:** STM32 NUCLEO-F446RE  
-**Microcontroller:** STM32F446RE  
-**Sensor:** Analog Voltage Sensor  
-**Programming Language:** Embedded C  
-**IDE:** STM32CubeIDE  
-**Communication:** USART2 (UART)
+![LED ON](led_on_voltagesensor_stm32.jpeg)
+
+### LED OFF
+
+PA8 is driven LOW and the LED turns OFF. The ADC reads 0 and the terminal shows 0.000 V.
+
+![LED OFF](led_off_voltagesensor_stm32.jpeg)
+
+### Overall Flow
+
+1. PA8 goes HIGH and the LED turns ON.
+2. ADC1 reads the voltage on PA0.
+3. The ADC value and the LED voltage are printed over UART.
+4. PA8 goes LOW and the LED turns OFF.
+5. The ADC value and the LED voltage are printed again.
+6. The loop repeats continuously.
+
+```
+LED ON → Read ADC → Print → LED OFF → Read ADC → Print → repeat
+```
+
+## Output
+
+The readings are shown in the PowerShell terminal inside STM32CubeIDE:
+
+```
+LED ON  | ADC=496 | LED voltage=2.000 V
+LED ON  | ADC=496 | LED voltage=2.000 V
+LED OFF | ADC=0   | LED voltage=0.000 V
+LED OFF | ADC=0   | LED voltage=0.000 V
+```
+
+| Field | Meaning |
+|-------|---------|
+| LED ON / OFF | Current LED state |
+| ADC | Raw 12-bit ADC value (0 to 4095) |
+| LED voltage | Calculated LED voltage in volts |
+
+![Terminal Output](stm32cubeide_projectwindow_output)
+
+## How to Run
+
+1. Open **STM32CubeIDE** and create a new project for the STM32F446RE Nucleo board.
+2. Replace the contents of `Src/main.c` with the `main.c` from this repository.
+3. Build the project and flash it to the board.
+4. Find the ST-LINK COM port number in **Device Manager → Ports (COM & LPT)**.
+5. In STM32CubeIDE, go to **Window → Show View → Terminal** and open a **PowerShell** window.
+6. Run this command in the PowerShell window:
+
+```powershell
+powershell -NoExit -Command "$p=new-object System.IO.Ports.SerialPort COM26,115200,None,8,one; $p.Open(); while($true){$p.ReadLine()}"
+```
+
+7. Replace `COM26` with your own COM port number. The LED readings appear on the terminal.
+
+### Serial Settings
+
+| Setting | Value |
+|---------|-------|
+| Baud rate | 115200 |
+| Data bits | 8 |
+| Parity | None |
+| Stop bits | 1 |
+
+## Important Notes
+
+### COM Port
+
+Only one program can use a COM port at a time. Close any other serial monitor before running the PowerShell command, otherwise the port will not open.
+
+### Voltage Limit
+
+The voltage at PA0 must never exceed 3.3 V.
+
+### USB Cable
+
+Use a data-capable USB cable. Some cables only charge.
+
+## Technologies and Concepts
+
+- STM32F446RE (ARM Cortex-M4)
+- STM32CubeIDE
+- Embedded C
+- Bare-metal register programming
+- ADC voltage measurement
+- UART communication
+- SysTick timer delays
+
+## Future Improvements
+
+- Display the voltage on an LCD
+- Measure the LED current to calculate power
+- Use ADC with DMA for continuous sampling
+- Log the readings to a PC for plotting
+
+# 🎥 Project Video
+
+[▶️ Watch the Project Demonstration](https://drive.google.com/file/d/1-IvmhavGr7THD7puaZAeB2tzENHfhptD/view?usp=drivesdk)
