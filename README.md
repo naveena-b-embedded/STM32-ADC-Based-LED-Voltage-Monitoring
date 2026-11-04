@@ -123,7 +123,7 @@ LED OFF | ADC=0   | LED voltage=0.000 V
 | ADC | Raw 12-bit ADC value (0 to 4095) |
 | LED voltage | Calculated LED voltage in volts |
 
-![Terminal Output](stm32cubeide_projectwindow_output)
+![Terminal Output](stm32cubeide_projectwindow_output_terminal.jpeg)
 
 ## How to Run
 
